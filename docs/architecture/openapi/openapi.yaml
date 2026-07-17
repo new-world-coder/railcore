@@ -1,0 +1,507 @@
+openapi: 3.1.0
+info:
+  title: RailCore API
+  version: 0.1.0
+  summary: Payment orchestration reference API
+  description: |
+    RailCore public HTTP API (design v0). Orchestration only — not a wallet,
+    bank, or money transmitter. Breaking changes expected until 1.0.
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  contact:
+    name: RailCore Maintainers
+servers:
+  - url: https://api.railcore.local/v1
+    description: Local / sandbox (placeholder)
+tags:
+  - name: Payments
+    description: Payment intent orchestration
+  - name: Webhooks
+    description: Tenant webhook endpoint management
+  - name: Health
+    description: Liveness and readiness
+security:
+  - ApiKeyAuth: []
+  - BearerAuth: []
+
+paths:
+  /payments:
+    post:
+      tags: [Payments]
+      operationId: createPayment
+      summary: Create a payment intent
+      description: |
+        Creates a payment intent and starts orchestration (routing → hooks → attempt).
+        Clients SHOULD send `Idempotency-Key`.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+        - $ref: "#/components/parameters/CorrelationId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentRequest"
+            examples:
+              basic:
+                value:
+                  amount: 100
+                  currency: USD
+                  destination:
+                    type: bank
+                    attributes:
+                      country: US
+                  metadata:
+                    orderId: "ord_123"
+      responses:
+        "201":
+          description: Payment intent created
+          headers:
+            Location:
+              schema:
+                type: string
+              description: URL of the created intent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentIntent"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          description: Idempotency key reuse with different payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+        "429":
+          $ref: "#/components/responses/RateLimited"
+    get:
+      tags: [Payments]
+      operationId: listPayments
+      summary: List payment intents
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/PaymentIntentStatus"
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Page of payment intents
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentIntentList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /payments/{paymentId}:
+    get:
+      tags: [Payments]
+      operationId: getPayment
+      summary: Get a payment intent by id
+      parameters:
+        - $ref: "#/components/parameters/PaymentId"
+      responses:
+        "200":
+          description: Payment intent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentIntent"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [Payments]
+      operationId: cancelPayment
+      summary: Cancel a payment intent
+      description: Cancels an intent that is not in a terminal succeeded state.
+      parameters:
+        - $ref: "#/components/parameters/PaymentId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelPaymentRequest"
+      responses:
+        "200":
+          description: Cancelled intent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentIntent"
+        "409":
+          description: Intent not cancellable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /webhooks/endpoints:
+    post:
+      tags: [Webhooks]
+      operationId: createWebhookEndpoint
+      summary: Register a webhook endpoint
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWebhookEndpointRequest"
+      responses:
+        "201":
+          description: Endpoint created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookEndpoint"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    get:
+      tags: [Webhooks]
+      operationId: listWebhookEndpoints
+      summary: List webhook endpoints
+      responses:
+        "200":
+          description: Endpoints
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/WebhookEndpoint"
+
+  /webhooks/endpoints/{endpointId}:
+    delete:
+      tags: [Webhooks]
+      operationId: deleteWebhookEndpoint
+      summary: Disable or delete a webhook endpoint
+      parameters:
+        - name: endpointId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /health/live:
+    get:
+      tags: [Health]
+      operationId: liveness
+      security: []
+      summary: Liveness probe
+      responses:
+        "200":
+          description: Alive
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /health/ready:
+    get:
+      tags: [Health]
+      operationId: readiness
+      security: []
+      summary: Readiness probe
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+        "503":
+          description: Not ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    PaymentId:
+      name: paymentId
+      in: path
+      required: true
+      schema:
+        type: string
+        examples: ["pi_01JEXAMPLE"]
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema:
+        type: string
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid credentials
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    Forbidden:
+      description: Authenticated but lacking scope
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    UnprocessableEntity:
+      description: Semantic validation failure
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+    RateLimited:
+      description: Rate limit exceeded
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ProblemDetails"
+
+  schemas:
+    MoneyAmount:
+      type: integer
+      format: int64
+      minimum: 1
+      description: Amount in minor units (e.g. cents)
+
+    CurrencyCode:
+      type: string
+      pattern: "^[A-Z]{3}$"
+      description: ISO-4217 currency code
+      examples: ["USD"]
+
+    Destination:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          description: Logical destination/rail category for routing
+          examples: ["bank", "card_rail"]
+        attributes:
+          type: object
+          additionalProperties:
+            type: string
+          description: Opaque routing attributes (no secrets)
+
+    CreatePaymentRequest:
+      type: object
+      required: [amount, currency, destination]
+      properties:
+        amount:
+          $ref: "#/components/schemas/MoneyAmount"
+        currency:
+          $ref: "#/components/schemas/CurrencyCode"
+        destination:
+          $ref: "#/components/schemas/Destination"
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+          description: Non-sensitive client metadata
+
+    CancelPaymentRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 256
+
+    PaymentIntentStatus:
+      type: string
+      enum:
+        - created
+        - routing
+        - processing
+        - succeeded
+        - failed
+        - cancelled
+        - requires_action
+
+    PaymentAttempt:
+      type: object
+      required: [id, status, providerId]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          enum: [pending, succeeded, failed, timed_out]
+        providerId:
+          type: string
+        providerReference:
+          type: string
+        failureCode:
+          type: string
+        failureMessage:
+          type: string
+
+    PaymentIntent:
+      type: object
+      required: [id, status, amount, currency, destination, createdAt]
+      properties:
+        id:
+          type: string
+          examples: ["pi_01JEXAMPLE"]
+        status:
+          $ref: "#/components/schemas/PaymentIntentStatus"
+        amount:
+          $ref: "#/components/schemas/MoneyAmount"
+        currency:
+          $ref: "#/components/schemas/CurrencyCode"
+        destination:
+          $ref: "#/components/schemas/Destination"
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+        attempts:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentAttempt"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PaymentIntentList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PaymentIntent"
+        nextCursor:
+          type: string
+
+    CreateWebhookEndpointRequest:
+      type: object
+      required: [url, eventTypes]
+      properties:
+        url:
+          type: string
+          format: uri
+        eventTypes:
+          type: array
+          items:
+            type: string
+          examples:
+            - ["payment_intent.succeeded", "payment_intent.failed"]
+        description:
+          type: string
+
+    WebhookEndpoint:
+      type: object
+      required: [id, url, eventTypes, status]
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+          format: uri
+        eventTypes:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [active, disabled]
+        secretHint:
+          type: string
+          description: Masked hint only; full secret shown once at creation in later revisions
+
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded, unavailable]
+        checks:
+          type: object
+          additionalProperties:
+            type: string
+
+    ProblemDetails:
+      type: object
+      description: RFC 7807-inspired error body
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        correlationId:
+          type: string
+        code:
+          type: string
+          description: Stable machine-readable error code
