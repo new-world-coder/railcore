@@ -17,6 +17,7 @@
 | OpenAPI design | [docs/architecture/openapi/openapi.yaml](docs/architecture/openapi/openapi.yaml) |
 | Implementation plan | [docs/architecture/implementation-plan.md](docs/architecture/implementation-plan.md) |
 | ADRs | [docs/adr/README.md](docs/adr/README.md) |
+| Contributing guide | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
 ## What it is / is not
 
