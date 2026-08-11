@@ -98,9 +98,11 @@ flowchart LR
 
 ### 7. Compliance
 
-- **Responsibility:** pass/fail/manual checks before or after attempts
+- **Responsibility:** **payment-domain** pass/fail/manual checks before or after attempts (sanctions/geo/policy-style hooks via plugins)
 - **Owns:** `ComplianceResult`
 - **SPI:** `ComplianceProvider`
+- **Not this context:** AI agent authorization, model inventory, or tool four-eyes planes ([ADR-0021](../adr/0021-payment-compliance-vs-agent-governance.md)). Those require a future RFC if agents ever enter scope.
+- **Differentiator:** teachable, replaceable regulatory *gating* on the payment path—not a standalone “compliant agent” product
 
 ### 8. Event Platform
 
@@ -113,6 +115,7 @@ flowchart LR
 - **Responsibility:** immutable trail of security and business-significant actions
 - **Owns:** `AuditRecord`
 - **SPI:** `AuditSink`
+- **Optional pattern:** hash-chained reference adapter for tamper-evident teaching demos ([ADR-0022](../adr/0022-governed-extension-patterns.md))
 
 ### 10. Notifications
 
@@ -132,8 +135,8 @@ flowchart LR
 
 ### 13. Plugin Runtime
 
-- **Responsibility:** discovery, lifecycle, health, version negotiation
-- **Owns:** plugin descriptors, load order
+- **Responsibility:** discovery, lifecycle, health, version negotiation; capability allowlists; optional pause/kill ([ADR-0022](../adr/0022-governed-extension-patterns.md))
+- **Owns:** plugin descriptors, load order, pause state
 - **Cross-cutting:** used by all SPI consumers
 
 ## Integration Rules
@@ -142,6 +145,7 @@ flowchart LR
 2. **ACL (anti-corruption layer)** at every plugin boundary
 3. Prefer **async events** for cross-context fan-out; sync calls only for in-request gating (fraud/risk/compliance/routing)
 4. Sync gating calls go through ports, never concrete plugins
+5. Required gating plugins **fail closed** when missing, unhealthy, or paused unless tenant policy explicitly soft-fails a named check (ADR-0022)
 
 ## Team / Module Alignment (suggested)
 
@@ -157,3 +161,11 @@ flowchart LR
 | Notifications | `notifications/` |
 | Plugins | `plugins/` |
 | Dashboard / DX | `dashboard/`, `examples/`, `samples/` |
+
+## Vocabulary note
+
+| Phrase | Means in RailCore |
+|--------|-------------------|
+| Compliance | Payment-flow `ComplianceProvider` gating |
+| Governance | OSS process (ADR-0019), unless qualified |
+| AI agent governance | Out of scope until RFC (ADR-0021) |

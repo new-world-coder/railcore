@@ -13,7 +13,7 @@ Please read:
 - [Architecture decisions](docs/adr/README.md)
 - [Roadmap](ROADMAP.md)
 
-RailCore models **payment orchestration only**. Wallets, stored balances, custody, lending, interest, money transmission, credit, and imitations of commercial payment products are out of scope.
+RailCore models **payment orchestration only**. Wallets, stored balances, custody, lending, interest, money transmission, credit, and imitations of commercial payment products are out of scope. AI agent runtimes and “compliant agent” control planes are out of scope for Phases 1–3 ([ADR-0021](docs/adr/0021-payment-compliance-vs-agent-governance.md)).
 
 The project is currently in **Phase 0: architecture review**. Until Phase 1 is approved, documentation, design feedback, and architecture reviews are welcome, but production implementation PRs are premature.
 
@@ -101,6 +101,7 @@ An issue or small PR is sufficient for local, reversible changes. Start an RFC d
 - Breaks a public API, event schema, or plugin SPI
 - Alters security, tenancy, persistence, or delivery guarantees
 - Changes project scope, governance, licensing, or compatibility policy
+- Introduces AI agents, agent tool authorization, or an agent governance plane ([ADR-0021](docs/adr/0021-payment-compliance-vs-agent-governance.md))
 
 Significant accepted decisions require an ADR:
 

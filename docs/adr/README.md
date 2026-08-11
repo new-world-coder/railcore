@@ -34,6 +34,8 @@ Each ADR uses:
 | [ADR-0018](0018-testing-strategy.md) | Testing strategy | Accepted |
 | [ADR-0019](0019-governance-rfc.md) | Governance & RFC process | Accepted |
 | [ADR-0020](0020-gradle-build-system.md) | Gradle multi-project build | Accepted |
+| [ADR-0021](0021-payment-compliance-vs-agent-governance.md) | Payment compliance vs AI agent governance | Accepted |
+| [ADR-0022](0022-governed-extension-patterns.md) | Governed extension patterns (non-agent) | Accepted |
 
 ## Process
 
@@ -42,4 +44,4 @@ Each ADR uses:
 3. After review, merge as **Accepted** (or reject)
 4. Never delete ADRs; mark **Deprecated** / **Superseded** with a link to the replacement
 
-New ADRs continue from `0021`.
+New ADRs continue from `0023`.

@@ -21,18 +21,20 @@ Source requirements: [SOURCE_PROMPT.md](../SOURCE_PROMPT.md)
 **Artifacts (done for review):**
 
 - [x] VISION.md, ROADMAP.md
-- [x] ADR-0001 … ADR-0020
+- [x] ADR-0001 … ADR-0022
 - [x] Domain model, bounded contexts, event catalog
 - [x] OpenAPI v0.1 design
 - [x] This implementation plan
+- [x] Scope lock: payment compliance vs AI agent governance (ADR-0021, ADR-0022)
 
 **Review checklist for you:**
 
-- [ ] Scope / non-goals acceptable
+- [ ] Scope / non-goals acceptable (including ADR-0021 agent non-goal)
 - [ ] Bounded contexts match your mental model
 - [ ] Event names and payment lifecycle OK
 - [ ] OpenAPI surface sufficient for Phase 2 slice
 - [ ] Tech stack ADRs OK (Kotlin/Spring/Kafka/Postgres/Redis)
+- [ ] Compliance differentiator understood as payment gating + audit—not an agent guardian
 - [ ] Any ADRs to reject or supersede before coding?
 
 **Exit:** Explicit “approve Phase 1” message in chat (or annotated markdown feedback).

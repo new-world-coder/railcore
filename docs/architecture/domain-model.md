@@ -118,6 +118,8 @@ RiskAssessment  { intentId, providerId, level: low|medium|high, reasons[] }
 ComplianceResult { intentId, providerId, status: pass|fail|manual, checks[] }
 ```
 
+`manual` is the payment-domain human-oversight path (ops review), not a general AI tool-approval plane. See [ADR-0021](../adr/0021-payment-compliance-vs-agent-governance.md).
+
 These are **hooks**, not underwriting products. Core stores results for orchestration gating.
 
 ## Value Objects

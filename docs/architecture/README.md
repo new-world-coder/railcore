@@ -53,6 +53,8 @@ flowchart TB
 - API-first OpenAPI
 - CQRS where list/query shapes diverge
 - Cloud-native, Twelve-Factor, OTel
+- **Payment compliance** via `ComplianceProvider` hooks; **no** AI agent guardian in Phases 1–3 ([ADR-0021](../adr/0021-payment-compliance-vs-agent-governance.md))
+- Governed extension patterns for plugins/audit ([ADR-0022](../adr/0022-governed-extension-patterns.md))
 
 ## Status
 

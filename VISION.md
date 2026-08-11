@@ -9,7 +9,8 @@ Enterprise payment systems are often understood only through vendor marketing or
 RailCore exists to:
 
 - Teach hexagonal / clean / DDD architecture through a realistic FinTech domain
-- Demonstrate plugin-based extensibility for providers, risk, fraud, and compliance
+- Demonstrate plugin-based extensibility for providers, risk, fraud, and **payment** compliance
+- Show **auditable orchestration decisions** (gating hooks + audit sinks) as the regulated-FinTech teaching surface—not an AI “compliant agent” product
 - Provide API-first contracts and multi-language SDK skeletons
 - Serve as a contribution-friendly flagship OSS project for learning and reuse
 
@@ -19,6 +20,7 @@ RailCore exists to:
 - An **educational platform**: every module is independently understandable
 - A **contract-first** system: interfaces and OpenAPI before implementations
 - A **cloud-native** blueprint: Twelve-Factor, containers, Kubernetes, observability
+- A **hook-first compliance story**: replaceable `ComplianceProvider` / fraud / risk ports with fail-closed posture and optional tamper-evident audit adapters ([ADR-0021](docs/adr/0021-payment-compliance-vs-agent-governance.md), [ADR-0022](docs/adr/0022-governed-extension-patterns.md))
 
 ## What RailCore Is Not
 
@@ -29,6 +31,7 @@ RailCore exists to:
 | A payment gateway | Orchestrates; does not own rails |
 | A wallet / custody system | Explicit non-goal |
 | Money transmission / lending / credit | Explicit non-goal |
+| An AI agent governance / “compliant agent” product | No agents in Phases 1–3; requires RFC ([ADR-0021](docs/adr/0021-payment-compliance-vs-agent-governance.md)) |
 
 RailCore models **orchestration only**.
 
@@ -39,6 +42,7 @@ RailCore models **orchestration only**.
 3. The repository builds and tests cleanly at the end of each phase
 4. ADRs justify every major technical choice
 5. The project feels comparable in maturity to Spring Boot, OpenTelemetry, Dapr, or Apache-style OSS
+6. Contributors can distinguish **payment compliance**, **OSS governance**, and **AI agent governance** without ambiguity
 
 ## Guiding Preferences
 

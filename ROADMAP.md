@@ -11,11 +11,12 @@ This roadmap tracks **repository maturity**, not commercial feature count. Prefe
 | Item | Status |
 |------|--------|
 | Vision & scope boundaries | done |
-| ADR set (foundational) | done |
+| ADR set (foundational, through ADR-0022) | done |
 | Domain model & bounded contexts | done |
 | Event catalog | done |
 | OpenAPI design (v0) | done |
 | Implementation plan | done |
+| Payment compliance vs AI agent governance scope lock | done |
 | Community review gate | **in progress** |
 
 **Exit criteria:** Maintainers approve architecture docs; no production application code until review sign-off.
@@ -50,7 +51,7 @@ This roadmap tracks **repository maturity**, not commercial feature count. Prefe
 | In-memory / Kafka event bus adapter | planned |
 | AuthN/Z (API keys + JWT resource server) | planned |
 | Audit sink interface + Postgres reference sink | planned |
-| Plugin loader lifecycle | planned |
+| Plugin loader lifecycle (health, allowlist hooks) | planned |
 | Dashboard skeleton (read-only ops UI) | planned |
 
 **Exit criteria:** Happy-path payment intent flows end-to-end in sandbox with one mock provider.
@@ -61,7 +62,9 @@ This roadmap tracks **repository maturity**, not commercial feature count. Prefe
 
 | Item | Status |
 |------|--------|
-| Example provider / fraud / risk / compliance plugins | planned |
+| Example provider / fraud / risk / **payment** compliance plugins | planned |
+| Optional hash-chained `AuditSink` reference adapter | planned |
+| Plugin pause / kill operational controls | planned |
 | Webhooks + retry policies | planned |
 | Notification framework | planned |
 | Observability (OpenTelemetry, Prometheus, Grafana) | planned |
@@ -81,12 +84,19 @@ This roadmap tracks **repository maturity**, not commercial feature count. Prefe
 - Multi-region deployment cookbook
 - Formal threat-model tooling integration
 - Additional language SDKs
+- **Agentic payment ops** (only after RFC per [ADR-0021](docs/adr/0021-payment-compliance-vs-agent-governance.md))
 
 ---
 
 ## Non-Goals (permanent)
 
 Wallets · stored balances · custody · lending · interest · money transmission as a product · credit · cloning commercial payment products
+
+## Non-Goals until RFC
+
+AI agent runtimes · agent registry / autonomy ladder / tool four-eyes guardian as a core product · AI-framework evidence packs as a RailCore differentiator ([ADR-0021](docs/adr/0021-payment-compliance-vs-agent-governance.md))
+
+**Compliance differentiator (in scope):** pluggable payment regulatory gating (`ComplianceProvider`) + auditable decisions (`AuditSink`, events)—see [ADR-0022](docs/adr/0022-governed-extension-patterns.md).
 
 ---
 

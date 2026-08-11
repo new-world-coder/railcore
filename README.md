@@ -17,13 +17,14 @@
 | OpenAPI design | [docs/architecture/openapi/openapi.yaml](docs/architecture/openapi/openapi.yaml) |
 | Implementation plan | [docs/architecture/implementation-plan.md](docs/architecture/implementation-plan.md) |
 | ADRs | [docs/adr/README.md](docs/adr/README.md) |
+| Glossary | [docs/glossary/README.md](docs/glossary/README.md) |
 | Contributing guide | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
 ## What it is / is not
 
-RailCore teaches **payment orchestration** architecture (routing, plugins, events, idempotency, observability).
+RailCore teaches **payment orchestration** architecture (routing, plugins, events, idempotency, observability, **payment compliance hooks**, audit).
 
-It is **not** a Stripe clone, bank, payment gateway product, wallet, custody system, or money transmitter.
+It is **not** a Stripe clone, bank, payment gateway product, wallet, custody system, money transmitter, or AI agent governance product.
 
 ## Next step
 

@@ -31,8 +31,11 @@ Rules:
 3. Plugins are discovered via Spring factories / ServiceLoader-style registration documented in the plugin guide
 4. Reference plugins live under `plugins/` and are optional at runtime
 
+Operational posture for plugins and gating (fail-closed, allowlists, pause/kill, optional hash-chained audit) is specified in [ADR-0022](0022-governed-extension-patterns.md). Payment compliance vs AI agent governance is scoped in [ADR-0021](0021-payment-compliance-vs-agent-governance.md).
+
 ## Consequences
 
 - Core stays small and teachable
 - Versioning SPI carefully is mandatory for 1.0 stability
 - Misconfigured plugin graphs fail fast at startup with clear diagnostics
+- Plugin runtime should reserve health / allowlist / pause hooks without requiring an agent control plane
